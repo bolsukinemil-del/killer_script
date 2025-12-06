@@ -1,0 +1,277 @@
+-- ====================================
+-- SERVER KILLER - СЕРВЕР УБИТ
+-- by @huko
+-- ====================================
+
+print("[SERVER KILLER] Loading...")
+
+-- Services
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Настройки
+local Active = false
+local ActivePlayers = {}
+
+-- Создаем интерфейс
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ServerKillerGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+-- Стильная кнопка активации
+local ActivateBtn = Instance.new("TextButton")
+ActivateBtn.Name = "ActivateBtn"
+ActivateBtn.Text = "💀 АКТИВИРОВАТЬ\nСЕРВЕР УБИТ"
+ActivateBtn.Size = UDim2.new(0, 150, 0, 70)
+ActivateBtn.Position = UDim2.new(1, -160, 0.5, -35)
+ActivateBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+ActivateBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+ActivateBtn.Font = Enum.Font.GothamBlack
+ActivateBtn.TextSize = 14
+ActivateBtn.TextWrapped = true
+ActivateBtn.BorderSizePixel = 0
+ActivateBtn.ZIndex = 100
+
+-- Стилизация кнопки
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = ActivateBtn
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(150, 0, 0)
+UIStroke.Thickness = 3
+UIStroke.Parent = ActivateBtn
+
+ActivateBtn.Parent = ScreenGui
+
+-- Эффект при наведении на кнопку
+ActivateBtn.MouseEnter:Connect(function()
+    ActivateBtn.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+    ActivateBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+ActivateBtn.MouseLeave:Connect(function()
+    ActivateBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    ActivateBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+end)
+
+-- Создаем страшную надпись для игрока
+local function CreateScaryMessage(player)
+    if player == LocalPlayer then return end -- Не показываем себе
+    if ActivePlayers[player] then return end -- Уже активировано
+    
+    -- Помечаем игрока как активного
+    ActivePlayers[player] = true
+    
+    -- Ждем пока у игрока появится PlayerGui
+    if not player:FindFirstChild("PlayerGui") then
+        player:WaitForChild("PlayerGui")
+    end
+    
+    -- Создаем ScreenGui
+    local ScaryGui = Instance.new("ScreenGui")
+    ScaryGui.Name = "ServerKilledGUI"
+    ScaryGui.ResetOnSpawn = false
+    ScaryGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ScaryGui.Parent = player:WaitForChild("PlayerGui")
+    
+    -- Черный фон на весь экран
+    local BlackBackground = Instance.new("Frame")
+    BlackBackground.Name = "BlackBG"
+    BlackBackground.Size = UDim2.new(1, 0, 1, 0)
+    BlackBackground.Position = UDim2.new(0, 0, 0, 0)
+    BlackBackground.BackgroundColor3 = Color3.new(0, 0, 0)
+    BlackBackground.BorderSizePixel = 0
+    BlackBackground.ZIndex = 9999
+    BlackBackground.Parent = ScaryGui
+    
+    -- Основная страшная надпись
+    local ScaryText = Instance.new("TextLabel")
+    ScaryText.Name = "ScaryText"
+    ScaryText.Size = UDim2.new(1, 0, 0.4, 0)
+    ScaryText.Position = UDim2.new(0, 0, 0.3, 0)
+    ScaryText.BackgroundTransparency = 1
+    ScaryText.Text = "СЕРВЕР УБИТ"
+    ScaryText.TextColor3 = Color3.new(1, 0, 0) -- Кроваво-красный
+    ScaryText.Font = Enum.Font.GothamBlack
+    ScaryText.TextSize = 72
+    ScaryText.TextStrokeColor3 = Color3.new(0.2, 0, 0)
+    ScaryText.TextStrokeTransparency = 0
+    ScaryText.ZIndex = 10000
+    ScaryText.TextWrapped = true
+    ScaryText.Parent = ScaryGui
+    
+    -- Подпись
+    local Signature = Instance.new("TextLabel")
+    Signature.Name = "Signature"
+    Signature.Size = UDim2.new(1, 0, 0, 50)
+    Signature.Position = UDim2.new(0, 0, 0.65, 0)
+    Signature.BackgroundTransparency = 1
+    Signature.Text = "by @huko"
+    Signature.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+    Signature.Font = Enum.Font.GothamBold
+    Signature.TextSize = 32
+    Signature.TextStrokeColor3 = Color3.new(0.1, 0.1, 0.1)
+    Signature.TextStrokeTransparency = 0.3
+    Signature.ZIndex = 10000
+    Signature.Parent = ScaryGui
+    
+    -- Эффект пульсации текста
+    coroutine.wrap(function()
+        while ScaryGui and ScaryGui.Parent do
+            -- Пульсация красного цвета
+            for i = 1, 20 do
+                if not ScaryGui or not ScaryGui.Parent then break end
+                local intensity = 0.5 + (math.sin(tick() * 5 + i * 0.3) * 0.5)
+                ScaryText.TextColor3 = Color3.new(1, intensity * 0.3, intensity * 0.3)
+                wait(0.05)
+            end
+            
+            -- Рандомное мерцание
+            if math.random(1, 10) == 1 then
+                ScaryText.TextTransparency = 0.3
+                wait(0.1)
+                ScaryText.TextTransparency = 0
+                wait(0.05)
+                ScaryText.TextTransparency = 0.3
+                wait(0.05)
+                ScaryText.TextTransparency = 0
+            end
+        end
+    end)()
+    
+    -- Эффект тремора
+    local originalPosition = ScaryText.Position
+    coroutine.wrap(function()
+        while ScaryGui and ScaryGui.Parent do
+            if math.random(1, 3) == 1 then
+                local offsetX = math.random(-5, 5)
+                local offsetY = math.random(-3, 3)
+                ScaryText.Position = UDim2.new(
+                    originalPosition.X.Scale,
+                    originalPosition.X.Offset + offsetX,
+                    originalPosition.Y.Scale,
+                    originalPosition.Y.Offset + offsetY
+                )
+                wait(0.1)
+                ScaryText.Position = originalPosition
+            end
+            wait(math.random(10, 30) / 10)
+        end
+    end)()
+    
+    print("[SERVER KILLER] Message created for " .. player.Name)
+end
+
+-- Функция активации
+local function ActivateKiller()
+    if Active then return end
+    Active = true
+    
+    -- Меняем кнопку
+    ActivateBtn.Text = "💀 АКТИВИРОВАНО\nСЕРВЕР УБИТ"
+    ActivateBtn.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+    ActivateBtn.TextColor3 = Color3.fromRGB(255, 150, 150)
+    
+    -- Создаем сообщение для всех существующих игроков
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            coroutine.wrap(function()
+                wait(math.random(0.1, 0.5)) -- Рандомная задержка для эффекта
+                CreateScaryMessage(player)
+            end)()
+        end
+    end
+    
+    -- Информационное окно для себя
+    local MyGui = Instance.new("ScreenGui")
+    MyGui.Name = "ServerKillerInfo"
+    MyGui.ResetOnSpawn = false
+    MyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    MyGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    
+    local InfoFrame = Instance.new("Frame")
+    InfoFrame.Size = UDim2.new(0, 300, 0, 100)
+    InfoFrame.Position = UDim2.new(0.5, -150, 0, 10)
+    InfoFrame.BackgroundColor3 = Color3.new(0.1, 0, 0)
+    InfoFrame.BorderColor3 = Color3.new(1, 0, 0)
+    InfoFrame.BorderSizePixel = 2
+    
+    local UICorner2 = Instance.new("UICorner")
+    UICorner2.CornerRadius = UDim.new(0, 8)
+    UICorner2.Parent = InfoFrame
+    
+    local InfoText = Instance.new("TextLabel")
+    InfoText.Size = UDim2.new(1, -20, 1, -20)
+    InfoText.Position = UDim2.new(0, 10, 0, 10)
+    InfoText.BackgroundTransparency = 1
+    InfoText.Text = "💀 СЕРВЕР УБИТ\n\n👻 Активирован для всех игроков\n⚡ by @huko\n🔥 Нажмите еще раз для отключения"
+    InfoText.TextColor3 = Color3.new(1, 0.5, 0.5)
+    InfoText.Font = Enum.Font.Gotham
+    InfoText.TextSize = 14
+    InfoText.TextWrapped = true
+    InfoText.Parent = InfoFrame
+    
+    InfoFrame.Parent = MyGui
+    
+    -- Уведомление в чат
+    wait(2)
+    local ChatService = game:GetService("TextChatService")
+    if ChatService then
+        pcall(function()
+            ChatService.TextChannels.RBXGeneral:SendAsync("💀 СЕРВЕР УБИТ by @huko")
+        end)
+    end
+    
+    print("[SERVER KILLER] Activated successfully!")
+end
+
+-- Функция деактивации
+local function DeactivateKiller()
+    Active = false
+    ActivePlayers = {}
+    
+    -- Возвращаем кнопку в исходное состояние
+    ActivateBtn.Text = "💀 АКТИВИРОВАТЬ\nСЕРВЕР УБИТ"
+    ActivateBtn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    ActivateBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+    
+    -- Удаляем информационное окно
+    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local infoGui = playerGui:FindFirstChild("ServerKillerInfo")
+    if infoGui then
+        infoGui:Destroy()
+    end
+    
+    print("[SERVER KILLER] Deactivated")
+end
+
+-- Обработка нажатия кнопки
+ActivateBtn.MouseButton1Click:Connect(function()
+    if not Active then
+        ActivateKiller()
+    else
+        DeactivateKiller()
+    end
+end)
+
+-- Обработка новых игроков (если активировано)
+Players.PlayerAdded:Connect(function(player)
+    wait(2) -- Ждем загрузку игрока
+    if Active and player ~= LocalPlayer then
+        CreateScaryMessage(player)
+    end
+end)
+
+-- Выводим информацию
+print("\n" .. string.rep("=", 50))
+print("💀 SERVER KILLER READY")
+print(string.rep("=", 50))
+print("📍 Ищите красную кнопку справа")
+print("📌 Нажмите для активации эффекта")
+print("🔥 by @huko")
+print(string.rep("=", 50))
+
+print("\n✅ Server killer loaded! Click the red button to activate.")
